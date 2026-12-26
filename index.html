@@ -48,6 +48,26 @@
     </div>
   </header>
 
+  <!-- Top Business Description Banner (directly below header) -->
+  <section class="bg-teal-950 text-white border-b border-teal-900">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="max-w-2xl">
+        <p class="text-xs uppercase tracking-wider text-teal-300 font-semibold">What We Do</p>
+        <h2 class="text-lg md:text-xl font-bold mt-0.5">
+          Doorstep carpet pickup, deep stain &amp; odor removal, and fresh delivery.
+        </h2>
+        <p class="text-sm text-teal-100/90 mt-1">
+          Kisii Shine City Cleaners collects rugs from your home, office, or rental, treats tough spills and fabrics properly, and returns them clean and ready to lay down.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-medium shrink-0">
+        <span class="bg-teal-900/90 border border-teal-700/70 text-teal-100 px-3 py-1.5 rounded-full">Free Pickup Dispatch</span>
+        <span class="bg-teal-900/90 border border-teal-700/70 text-teal-100 px-3 py-1.5 rounded-full">Stain &amp; Odor Care</span>
+        <span class="bg-teal-900/90 border border-teal-700/70 text-teal-100 px-3 py-1.5 rounded-full">WhatsApp Updates</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
 
@@ -57,13 +77,13 @@
         <div class="bg-white border border-slate-200 rounded-xl p-5">
           <div class="text-teal-700 font-semibold text-sm mb-1">1. Request Pickup</div>
           <p class="text-slate-600 text-sm">
-            Share your contact details, pickup address, and preferred pickup date.
+            Share your contact details, route area, landmark, carpet size, and optional stain tags or photo.
           </p>
         </div>
         <div class="bg-white border border-slate-200 rounded-xl p-5">
           <div class="text-teal-700 font-semibold text-sm mb-1">2. We Pick It Up &amp; Clean</div>
           <p class="text-slate-600 text-sm">
-            Our team receives your request, accepts it, and calls to confirm arrival.
+            Our team groups accepted pickups by route, brings the right treatment gear, and calls or WhatsApps before arrival.
           </p>
         </div>
       </div>
@@ -71,7 +91,7 @@
       <div id="bookingFormCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
         <h1 class="text-2xl font-bold text-slate-900">Request Carpet Pickup</h1>
         <p class="text-slate-600 text-sm mt-1 mb-6">
-          Fill in your details below so Kisii Shine City Cleaners can reach you.
+          Fill in your details below so Kisii Shine City Cleaners can schedule your pickup.
         </p>
 
         <form id="bookingForm" class="space-y-5">
@@ -96,14 +116,31 @@
             </div>
           </div>
 
-          <div>
-            <label for="custAddress" class="block text-sm font-medium text-slate-700 mb-1">Pickup Address / Estate / Landmark *</label>
-            <input
-              id="custAddress"
-              type="text"
-              required
-              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-            />
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label for="routeArea" class="block text-sm font-medium text-slate-700 mb-1">Route / Area *</label>
+              <select
+                id="routeArea"
+                required
+                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+              >
+                <option value="Town Center">Town Center</option>
+                <option value="Milimani">Milimani</option>
+                <option value="Mwembe">Mwembe</option>
+                <option value="Daraja Mbili">Daraja Mbili</option>
+                <option value="Jogoo">Jogoo</option>
+                <option value="Other Area">Other Area</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label for="custAddress" class="block text-sm font-medium text-slate-700 mb-1">Pickup Address / Estate / Landmark *</label>
+              <input
+                id="custAddress"
+                type="text"
+                required
+                class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
           </div>
 
           <div class="grid md:grid-cols-3 gap-4">
@@ -142,6 +179,39 @@
             </div>
           </div>
 
+          <!-- Stain & Material Tags -->
+          <div>
+            <span class="block text-sm font-medium text-slate-700 mb-2">Stain &amp; Material Tags (optional)</span>
+            <div id="formTagPicker" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Optional Photo Drop -->
+          <div>
+            <label for="stainPhoto" class="block text-sm font-medium text-slate-700 mb-1">
+              Stain Photo Drop (optional)
+            </label>
+            <input
+              id="stainPhoto"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100"
+            />
+            <div id="photoPreviewWrap" class="hidden mt-3 flex items-center gap-3">
+              <img id="photoPreview" alt="Stain preview" class="w-20 h-20 object-cover rounded-lg border border-slate-200" />
+              <button
+                type="button"
+                id="clearPhotoBtn"
+                class="text-xs text-red-600 hover:underline"
+              >
+                Remove photo
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Compressed automatically for the Business Dashboard on this device.
+            </p>
+          </div>
+
           <div>
             <label for="custNotes" class="block text-sm font-medium text-slate-700 mb-1">Additional Notes (optional)</label>
             <textarea
@@ -164,12 +234,29 @@
 
     <!-- BUSINESS DASHBOARD VIEW -->
     <section id="businessView" class="hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
         <div>
           <h2 class="text-2xl font-bold text-slate-900">Business Dashboard</h2>
-          <p class="text-slate-600 text-sm">Manage incoming carpet pickup requests.</p>
+          <p class="text-slate-600 text-sm">Accepted pickups are grouped by route for faster van dispatch.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="areaFilter"
+            onchange="renderBookings()"
+            class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-700"
+          >
+            <option value="ALL">All Routes</option>
+            <option value="Town Center">Town Center</option>
+            <option value="Milimani">Milimani</option>
+            <option value="Mwembe">Mwembe</option>
+            <option value="Daraja Mbili">Daraja Mbili</option>
+            <option value="Jogoo">Jogoo</option>
+            <option value="Other Area">Other Area</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 px-3 py-1.5 rounded-lg cursor-pointer">
+            <input id="groupAcceptedToggle" type="checkbox" checked onchange="renderBookings()" class="rounded text-teal-600" />
+            Group Accepted by Route
+          </label>
           <span class="text-xs font-medium bg-amber-100 text-amber-800 px-3 py-1.5 rounded-full">
             Pending: <strong id="statPending">0</strong>
           </span>
@@ -179,7 +266,7 @@
         </div>
       </div>
 
-      <div id="bookingsList" class="space-y-4"></div>
+      <div id="bookingsList" class="space-y-6"></div>
     </section>
   </main>
 
@@ -209,17 +296,20 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-5xl mx-auto px-4 py-5 text-center text-xs text-slate-500">
-      &copy; 2026 Kisii Shine City Cleaners. Professional carpet pickup &amp; delivery.
+      &copy; 2026 Kisii Shine City Cleaners. Doorstep carpet pickup, deep cleaning &amp; delivery.
     </div>
   </footer>
 
   <script>
     (function () {
-      // Paste your Formspree endpoint URL inside the quotes below (e.g. "https://formspree.io/f/xxxxxxxx")
+      // Optional Formspree endpoint for email alerts (note: raw image files are not attached by default)
       const ALERT_WEBHOOK_URL = "";
 
-      const STORAGE_KEY = "kisii_shine_bookings_v1";
+      const STORAGE_KEY = "kisii_shine_bookings_v2";
+      const TAG_OPTIONS = ["Shaggy", "Heavy Mud", "Tea/Coffee", "Pet Odor", "Delicate"];
       const memoryStore = { value: null };
+      let currentPhotoDataUrl = "";
+      let selectedFormTags = [];
 
       function readRaw() {
         try {
@@ -248,6 +338,24 @@
         });
       }
 
+      function toWhatsAppPhone(phone) {
+        const digits = String(phone || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("254")) return digits;
+        if (digits.startsWith("0") && digits.length >= 9) return "254" + digits.slice(1);
+        return digits;
+      }
+
+      function buildWhatsAppUrl(booking) {
+        const phone = toWhatsAppPhone(booking.phone);
+        const text = encodeURIComponent(
+          "Hello " + booking.name + ", this is Kisii Shine City Cleaners. " +
+          "We are confirming your carpet pickup (" + booking.id + ") in " +
+          (booking.area || "your area") + " (" + booking.address + ")."
+        );
+        return phone ? "https://wa.me/" + phone + "?text=" + text : "https://wa.me/?text=" + text;
+      }
+
       function loadBookings() {
         const raw = readRaw();
         if (!raw) return [];
@@ -260,8 +368,64 @@
       }
 
       function saveBookings(list) {
-        writeRaw(JSON.stringify(list));
+        try {
+          writeRaw(JSON.stringify(list));
+        } catch (_) {
+          // If localStorage quota is full (e.g. too many photos), strip photo data on older entries
+          const trimmed = list.map(function (item, idx) {
+            return idx > 2 ? Object.assign({}, item, { photoDataUrl: "" }) : item;
+          });
+          writeRaw(JSON.stringify(trimmed));
+        }
         updateStatsAndBadge();
+      }
+
+      function compressImageFile(file, maxSize, quality) {
+        return new Promise(function (resolve) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = function () { resolve(""); };
+            img.src = ev.target.result;
+          };
+          reader.onerror = function () { resolve(""); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderFormTagPicker() {
+        const host = document.getElementById("formTagPicker");
+        if (!host) return;
+        host.innerHTML = TAG_OPTIONS.map(function (tag) {
+          const active = selectedFormTags.indexOf(tag) !== -1;
+          return (
+            '<button type="button" data-tag="' + escapeHtml(tag) + '" ' +
+            'class="px-3 py-1.5 rounded-full text-xs font-medium border transition ' +
+            (active
+              ? "bg-teal-600 text-white border-teal-600"
+              : "bg-white text-slate-700 border-slate-300 hover:border-teal-500") +
+            '">' + escapeHtml(tag) + '</button>'
+          );
+        }).join("");
+
+        host.querySelectorAll("button[data-tag]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tag = btn.getAttribute("data-tag");
+            const idx = selectedFormTags.indexOf(tag);
+            if (idx === -1) selectedFormTags.push(tag);
+            else selectedFormTags.splice(idx, 1);
+            renderFormTagPicker();
+          });
+        });
       }
 
       function showToast(title, body) {
@@ -281,34 +445,16 @@
         setTimeout(function () { el.remove(); }, 6000);
       }
 
-      function playAlertTone() {
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.18);
-        } catch (_) {}
-      }
-
       async function notifyOwner(booking) {
-        playAlertTone();
         showToast(
           "New Pickup: " + booking.id,
-          booking.name + " (" + booking.phone + ") — " + booking.address
+          booking.name + " (" + (booking.area || "Area") + ") — " + booking.address
         );
 
         if ("Notification" in window && Notification.permission === "granted") {
           try {
             new Notification("Kisii Shine City Cleaners - " + booking.id, {
-              body: booking.name + " • " + booking.qty + "x " + booking.size + " • " + booking.address
+              body: booking.name + " • " + (booking.area || "") + " • " + booking.qty + "x " + booking.size
             });
           } catch (_) {}
         }
@@ -327,10 +473,13 @@
                 id: booking.id,
                 name: booking.name,
                 phone: booking.phone,
+                area: booking.area,
                 address: booking.address,
                 size: booking.size,
                 qty: booking.qty,
                 date: booking.date,
+                tags: (booking.tags || []).join(", "),
+                hasPhoto: Boolean(booking.photoDataUrl),
                 notes: booking.notes
               })
             });
@@ -362,56 +511,135 @@
         }
       }
 
-      function renderBookings() {
+      function renderBookingCard(b) {
+        const tags = Array.isArray(b.tags) ? b.tags : [];
+        const tagChips = TAG_OPTIONS.map(function (tag) {
+          const active = tags.indexOf(tag) !== -1;
+          return (
+            '<button type="button" onclick="toggleBookingTag(\'' + escapeHtml(b.id) + '\', \'' + escapeHtml(tag) + '\')" ' +
+            'class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ' +
+            (active
+              ? "bg-teal-600 text-white border-teal-600"
+              : "bg-slate-50 text-slate-600 border-slate-200 hover:border-teal-400") +
+            '">' + escapeHtml(tag) + '</button>'
+          );
+        }).join("");
+
+        const actionButtons =
+          b.status === "Pending"
+            ? '<button type="button" onclick="updateBookingStatus(\'' + escapeHtml(b.id) + '\', \'Accepted\')" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition">Accept Pickup</button>'
+            : b.status === "Accepted"
+              ? '<button type="button" onclick="updateBookingStatus(\'' + escapeHtml(b.id) + '\', \'Completed\')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">Mark Completed</button>'
+              : '';
+
+        const photoHtml = b.photoDataUrl
+          ? '<a href="' + b.photoDataUrl + '" target="_blank" rel="noopener" class="block mt-3 w-fit">' +
+            '<img src="' + b.photoDataUrl + '" alt="Stain photo" class="w-24 h-24 object-cover rounded-lg border border-slate-200" />' +
+            '</a>'
+          : '';
+
+        const notesHtml = b.notes
+          ? '<p class="text-xs text-slate-500 mt-2">Note: "' + escapeHtml(b.notes) + '"</p>'
+          : '';
+
+        return (
+          '<div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-start md:justify-between gap-4">' +
+            '<div class="flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<span class="text-xs font-mono text-slate-400">' + escapeHtml(b.id) + '</span>' +
+                '<span class="font-semibold text-slate-900">' + escapeHtml(b.name) + '</span>' +
+                '<span class="text-xs font-medium px-2.5 py-0.5 rounded-full ' + statusBadgeClasses(b.status) + '">' + escapeHtml(b.status) + '</span>' +
+                '<span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">' + escapeHtml(b.area || "Other Area") + '</span>' +
+              '</div>' +
+              '<div class="text-sm text-slate-600 mt-1.5">' +
+                escapeHtml(b.address) + ' &bull; Pickup: ' + escapeHtml(b.date) +
+              '</div>' +
+              '<div class="text-xs text-slate-500 mt-1">' +
+                escapeHtml(b.qty) + 'x ' + escapeHtml(b.size) +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5 mt-3">' + tagChips + '</div>' +
+              notesHtml +
+              photoHtml +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              '<a href="tel:' + escapeHtml(b.phone) + '" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition">Call</a>' +
+              '<a href="' + buildWhatsAppUrl(b) + '" target="_blank" rel="noopener" class="px-3 py-2 bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition">WhatsApp</a>' +
+              actionButtons +
+              '<button type="button" onclick="deleteBooking(\'' + escapeHtml(b.id) + '\')" class="px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-xs font-medium transition">Delete</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      window.renderBookings = function () {
         const container = document.getElementById("bookingsList");
         if (!container) return;
 
-        const list = loadBookings();
-        if (list.length === 0) {
+        const areaFilter = document.getElementById("areaFilter")?.value || "ALL";
+        const groupAccepted = Boolean(document.getElementById("groupAcceptedToggle")?.checked);
+
+        const filtered = loadBookings().filter(function (b) {
+          return areaFilter === "ALL" || (b.area || "Other Area") === areaFilter;
+        });
+
+        if (filtered.length === 0) {
           container.innerHTML =
             '<div class="bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-500 text-sm">' +
-            'No pickup requests yet. New requests submitted on the Customer View will appear here.' +
+            'No pickup requests match this filter yet.' +
             '</div>';
           return;
         }
 
-        container.innerHTML = list.map(function (b) {
-          const actionButtons =
-            b.status === "Pending"
-              ? '<button type="button" onclick="updateBookingStatus(\'' + escapeHtml(b.id) + '\', \'Accepted\')" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg transition">Accept Pickup</button>'
-              : b.status === "Accepted"
-                ? '<button type="button" onclick="updateBookingStatus(\'' + escapeHtml(b.id) + '\', \'Completed\')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">Mark Completed</button>'
-                : '';
+        if (!groupAccepted) {
+          container.innerHTML = '<div class="space-y-4">' + filtered.map(renderBookingCard).join("") + '</div>';
+          return;
+        }
 
-          const notesHtml = b.notes
-            ? '<p class="text-xs text-slate-500 mt-2">Note: "' + escapeHtml(b.notes) + '"</p>'
-            : '';
+        const otherItems = filtered.filter(function (b) { return b.status !== "Accepted"; });
+        const acceptedItems = filtered.filter(function (b) { return b.status === "Accepted"; });
 
+        const groups = {};
+        acceptedItems.forEach(function (b) {
+          const key = b.area || "Other Area";
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(b);
+        });
+
+        const routeSections = Object.keys(groups).sort().map(function (areaName) {
+          const items = groups[areaName];
           return (
-            '<div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">' +
-              '<div>' +
-                '<div class="flex flex-wrap items-center gap-2">' +
-                  '<span class="text-xs font-mono text-slate-400">' + escapeHtml(b.id) + '</span>' +
-                  '<span class="font-semibold text-slate-900">' + escapeHtml(b.name) + '</span>' +
-                  '<span class="text-xs font-medium px-2.5 py-0.5 rounded-full ' + statusBadgeClasses(b.status) + '">' + escapeHtml(b.status) + '</span>' +
-                '</div>' +
-                '<div class="text-sm text-slate-600 mt-1.5">' +
-                  escapeHtml(b.address) + ' &bull; Pickup: ' + escapeHtml(b.date) +
-                '</div>' +
-                '<div class="text-xs text-slate-500 mt-1">' +
-                  escapeHtml(b.qty) + 'x ' + escapeHtml(b.size) +
-                '</div>' +
-                notesHtml +
+            '<div class="space-y-3">' +
+              '<div class="flex items-center justify-between border-b border-teal-200 pb-1.5">' +
+                '<h3 class="text-sm font-bold text-teal-800 uppercase tracking-wide">Route: ' + escapeHtml(areaName) + '</h3>' +
+                '<span class="text-xs font-semibold text-teal-700">' + items.length + ' accepted</span>' +
               '</div>' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<a href="tel:' + escapeHtml(b.phone) + '" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 transition">Call ' + escapeHtml(b.phone) + '</a>' +
-                actionButtons +
-                '<button type="button" onclick="deleteBooking(\'' + escapeHtml(b.id) + '\')" class="px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-xs font-medium transition">Delete</button>' +
-              '</div>' +
+              '<div class="space-y-3">' + items.map(renderBookingCard).join("") + '</div>' +
             '</div>'
           );
         }).join("");
-      }
+
+        const otherSection = otherItems.length
+          ? '<div class="space-y-3">' +
+              '<h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">Pending &amp; Completed</h3>' +
+              '<div class="space-y-3">' + otherItems.map(renderBookingCard).join("") + '</div>' +
+            '</div>'
+          : '';
+
+        container.innerHTML = routeSections + otherSection;
+      };
+
+      window.toggleBookingTag = function (id, tag) {
+        const list = loadBookings().map(function (b) {
+          if (b.id !== id) return b;
+          const tags = Array.isArray(b.tags) ? b.tags.slice() : [];
+          const idx = tags.indexOf(tag);
+          if (idx === -1) tags.push(tag);
+          else tags.splice(idx, 1);
+          return Object.assign({}, b, { tags: tags });
+        });
+        saveBookings(list);
+        window.renderBookings();
+      };
 
       window.updateBookingStatus = function (id, nextStatus) {
         const list = loadBookings().map(function (b) {
@@ -419,13 +647,13 @@
           return b;
         });
         saveBookings(list);
-        renderBookings();
+        window.renderBookings();
       };
 
       window.deleteBooking = function (id) {
         const list = loadBookings().filter(function (b) { return b.id !== id; });
         saveBookings(list);
-        renderBookings();
+        window.renderBookings();
       };
 
       window.switchView = function (view) {
@@ -449,7 +677,7 @@
         }
 
         if (isBiz) {
-          renderBookings();
+          window.renderBookings();
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       };
@@ -461,6 +689,35 @@
           modal.classList.remove("flex");
         }
       };
+
+      const photoInput = document.getElementById("stainPhoto");
+      const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+      const photoPreview = document.getElementById("photoPreview");
+      const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+
+      if (photoInput) {
+        photoInput.addEventListener("change", async function () {
+          const file = photoInput.files && photoInput.files[0];
+          if (!file) {
+            currentPhotoDataUrl = "";
+            photoPreviewWrap?.classList.add("hidden");
+            return;
+          }
+          currentPhotoDataUrl = await compressImageFile(file, 720, 0.72);
+          if (currentPhotoDataUrl && photoPreview && photoPreviewWrap) {
+            photoPreview.src = currentPhotoDataUrl;
+            photoPreviewWrap.classList.remove("hidden");
+          }
+        });
+      }
+
+      if (clearPhotoBtn) {
+        clearPhotoBtn.addEventListener("click", function () {
+          currentPhotoDataUrl = "";
+          if (photoInput) photoInput.value = "";
+          photoPreviewWrap?.classList.add("hidden");
+        });
+      }
 
       const form = document.getElementById("bookingForm");
       if (form) {
@@ -479,10 +736,13 @@
             id: refId,
             name: (document.getElementById("custName").value || "").trim(),
             phone: (document.getElementById("custPhone").value || "").trim(),
+            area: document.getElementById("routeArea").value || "Other Area",
             address: (document.getElementById("custAddress").value || "").trim(),
             size: document.getElementById("carpetSize").value,
             qty: parseInt(document.getElementById("carpetQty").value || "1", 10) || 1,
             date: document.getElementById("pickupDate").value,
+            tags: selectedFormTags.slice(),
+            photoDataUrl: currentPhotoDataUrl,
             notes: (document.getElementById("custNotes").value || "").trim(),
             status: "Pending",
             createdAt: new Date().toISOString()
@@ -490,10 +750,15 @@
 
           list.unshift(newBooking);
           saveBookings(list);
-          renderBookings();
+          window.renderBookings();
           await notifyOwner(newBooking);
 
           form.reset();
+          selectedFormTags = [];
+          currentPhotoDataUrl = "";
+          photoPreviewWrap?.classList.add("hidden");
+          renderFormTagPicker();
+
           const dateEl = document.getElementById("pickupDate");
           if (dateEl) dateEl.valueAsDate = new Date();
 
@@ -510,14 +775,15 @@
       window.addEventListener("storage", function (e) {
         if (e.key === STORAGE_KEY) {
           updateStatsAndBadge();
-          renderBookings();
+          window.renderBookings();
         }
       });
 
       const dateInput = document.getElementById("pickupDate");
       if (dateInput) dateInput.valueAsDate = new Date();
+      renderFormTagPicker();
       updateStatsAndBadge();
-      renderBookings();
+      window.renderBookings();
       if (window.lucide && typeof window.lucide.createIcons === "function") {
         window.lucide.createIcons();
       }
