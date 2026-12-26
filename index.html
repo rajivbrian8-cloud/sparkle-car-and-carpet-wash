@@ -782,4 +782,275 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="tel:${b.phone}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm fon
+            <a href="tel:${b.phone}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium transition">
+              <i data-lucide="phone" class="w-4 h-4"></i> Call ${b.phone}
+            </a>
+            ${b.status === 'Pending' ? `
+              <button onclick="updateStatus('${b.id}', 'Accepted')" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">
+                Accept Pickup
+              </button>
+            ` : ''}
+            ${b.status !== 'Completed' ? `
+              <button onclick="updateStatus('${b.id}', 'Completed')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">
+                Mark Completed
+              </button>
+            ` : ''}
+            <button onclick="deleteBooking('${b.id}')" title="Delete" class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const bookings = getBookings();
+      const refId = 'CC-' + Math.floor(1000 + Math.random() * 9000);
+
+      const newBooking = {
+        id: refId,
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        address: document.getElementById('custAddress').value.trim(),
+        size: document.getElementById('carpetSize').value,
+        qty: parseInt(document.getElementById('carpetQty').value, 10),
+        date: document.getElementById('pickupDate').value,
+        notes: document.getElementById('custNotes').value.trim(),
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      bookings.unshift(newBooking);
+      saveBookings(bookings);
+      e.target.reset();
+
+      document.getElementById('modalRefId').textContent = refId;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+
+    function closeModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Set default date to today & initialize icons/stats
+    document.getElementById('pickupDate').valueAsDate = new Date();
+    updateStatsAndBadge();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
+<script>
+(function () {
+  // Optional: paste a Formspree, Make.com, or Cloudflare Worker webhook URL here
+  // to get real phone/email/WhatsApp alerts on every new booking.
+  const ALERT_WEBHOOK_URL = ""; // e.g. "https://hook.eu2.make.com/xxxx"
+
+  const STORAGE_KEY = "carpetconnect_bookings_v1";
+
+  // Safe storage wrapper (falls back to memory if sandboxed/blocked)
+  const memoryStore = { value: null };
+  function readRaw() {
+    try {
+      return window.localStorage.getItem(STORAGE_KEY);
+    } catch (_) {
+      return memoryStore.value;
+    }
+  }
+  function writeRaw(val) {
+    memoryStore.value = val;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, val);
+    } catch (_) {}
+  }
+
+  function safeParseBookings(raw) {
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playAlertTone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch (_) {}
+  }
+
+  function showToast(title, body) {
+    let host = document.getElementById("ccToastHost");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "ccToastHost";
+      host.className = "fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm";
+      document.body.appendChild(host);
+    }
+    const el = document.createElement("div");
+    el.className = "bg-slate-900 text-white border border-teal-500/40 rounded-xl shadow-lg p-4 text-sm";
+    el.innerHTML = `<div class="font-semibold text-teal-300">${escapeHtml(title)}</div><div class="text-slate-200 mt-0.5">${escapeHtml(body)}</div>`;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  async function notifyOwner(booking) {
+    playAlertTone();
+    showToast(
+      `New Pickup: ${booking.id}`,
+      `${booking.name} (${booking.phone}) — ${booking.address}`
+    );
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(`Carpet Pickup ${booking.id}`, {
+          body: `${booking.name} • ${booking.qty}x ${booking.size} • ${booking.address}`
+        });
+      } catch (_) {}
+    }
+
+    if (ALERT_WEBHOOK_URL) {
+      try {
+        await fetch(ALERT_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "new_carpet_pickup", booking })
+        });
+      } catch (err) {
+        console.warn("Alert webhook failed:", err);
+      }
+    }
+  }
+
+  // Expose a clean hook so you can later swap in Supabase/Firebase/Worker API
+  window.CarpetStorage = {
+    load() {
+      const existing = safeParseBookings(readRaw());
+      if (existing) return existing;
+      const seeded = Array.isArray(window.DEFAULT_BOOKINGS) ? [...window.DEFAULT_BOOKINGS] : [];
+      writeRaw(JSON.stringify(seeded));
+      return seeded;
+    },
+    save(list) {
+      writeRaw(JSON.stringify(list));
+      if (typeof window.updateStatsAndBadge === "function") window.updateStatsAndBadge();
+    }
+  };
+
+  // Override core functions safely (works even if original IDs/listeners had issues)
+  window.getBookings = () => window.CarpetStorage.load();
+  window.saveBookings = (list) => window.CarpetStorage.save(list);
+
+  window.switchView = function (view) {
+    const customerView = document.getElementById("customerView");
+    const businessView = document.getElementById("businessView");
+    const tabCustomer = document.getElementById("tabCustomer");
+    const tabBusiness = document.getElementById("tabBusiness");
+    if (!customerView || !businessView) return;
+
+    const isBiz = view === "business";
+    customerView.classList.toggle("hidden", isBiz);
+    businessView.classList.toggle("hidden", !isBiz);
+
+    if (tabCustomer && tabBusiness) {
+      tabCustomer.className = isBiz
+        ? "px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900 transition"
+        : "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-teal-700 shadow-sm transition";
+      tabBusiness.className = isBiz
+        ? "px-4 py-1.5 rounded-md text-sm font-medium bg-white text-teal-700 shadow-sm transition flex items-center gap-1.5"
+        : "px-4 py-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5";
+    }
+
+    if (isBiz && typeof window.renderBookings === "function") {
+      window.renderBookings();
+    }
+  };
+
+  // Request OS notification permission on first interaction with the form
+  const form = document.getElementById("bookingForm");
+  if (form) {
+    form.addEventListener("focusin", () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    }, { once: true });
+
+    // Replace submit handler cleanly by cloning to strip any broken prior listener
+    const freshForm = form.cloneNode(true);
+    form.parentNode.replaceChild(freshForm, form);
+
+    freshForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const bookings = window.getBookings();
+      const refId = "CC-" + Math.floor(1000 + Math.random() * 9000);
+
+      const newBooking = {
+        id: refId,
+        name: (document.getElementById("custName")?.value || "").trim(),
+        phone: (document.getElementById("custPhone")?.value || "").trim(),
+        address: (document.getElementById("custAddress")?.value || "").trim(),
+        size: document.getElementById("carpetSize")?.value || "Medium",
+        qty: parseInt(document.getElementById("carpetQty")?.value || "1", 10) || 1,
+        date: document.getElementById("pickupDate")?.value || "",
+        notes: (document.getElementById("custNotes")?.value || "").trim(),
+        status: "Pending",
+        createdAt: new Date().toISOString()
+      };
+
+      bookings.unshift(newBooking);
+      window.saveBookings(bookings);
+      if (typeof window.renderBookings === "function") window.renderBookings();
+
+      await notifyOwner(newBooking);
+
+      freshForm.reset();
+      const dateInput = document.getElementById("pickupDate");
+      if (dateInput) dateInput.valueAsDate = new Date();
+
+      const refEl = document.getElementById("modalRefId");
+      const modal = document.getElementById("confirmModal");
+      if (refEl) refEl.textContent = refId;
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    });
+  }
+
+  // Sync updates across open tabs in the same browser
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY) {
+      if (typeof window.updateStatsAndBadge === "function") window.updateStatsAndBadge();
+      if (typeof window.renderBookings === "function") window.renderBookings();
+      showToast("Dashboard Synced", "Pickup bookings updated from another tab.");
+    }
+  });
+
+  if (typeof window.updateStatsAndBadge === "function") window.updateStatsAndBadge();
+})();
+</script>
+
