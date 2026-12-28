@@ -8,29 +8,40 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', sans-serif; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col overflow-x-hidden w-full">
 
-  <!-- Header & Menu Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <a href="#top" onclick="switchView('customer')" class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-lg bg-teal-600 text-white flex items-center justify-center">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
-        </div>
-        <span class="font-bold text-base sm:text-lg text-slate-900 tracking-tight">Kisii Shine City Cleaners</span>
-      </a>
+  <!-- Header & Top-Left Menu Button -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 w-full">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Top-Left Hamburger Menu Button -->
+        <button
+          id="menuOpenBtn"
+          type="button"
+          onclick="toggleSideMenu(true)"
+          aria-label="Open menu"
+          class="p-2 -ml-1 rounded-lg text-slate-700 hover:bg-slate-100 transition shrink-0"
+        >
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
 
-      <!-- Desktop Menu Bar -->
-      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
-        <a href="#services" onclick="switchView('customer')" class="hover:text-teal-700 transition">Services</a>
-        <a href="#gallery" onclick="switchView('customer')" class="hover:text-teal-700 transition">Gallery</a>
-        <a href="#about" onclick="switchView('customer')" class="hover:text-teal-700 transition">About &amp; Info</a>
-        <a href="#bookingFormCard" onclick="switchView('customer')" class="hover:text-teal-700 transition">Book Pickup</a>
-      </nav>
+        <a href="#top" onclick="switchView('customer')" class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <span class="font-bold text-sm sm:text-base text-slate-900 tracking-tight truncate">
+            Kisii Shine City Cleaners
+          </span>
+        </a>
+      </div>
 
       <!-- View Switcher -->
       <div class="flex items-center bg-slate-100 p-1 rounded-lg shrink-0">
@@ -38,7 +49,7 @@
           id="tabCustomer"
           type="button"
           onclick="switchView('customer')"
-          class="px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-teal-700 shadow-sm transition"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-teal-700 shadow-sm transition"
         >
           Customer
         </button>
@@ -46,38 +57,105 @@
           id="tabBusiness"
           type="button"
           onclick="switchView('business')"
-          class="px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1"
         >
           Dashboard
           <span
             id="pendingBadge"
-            class="hidden bg-amber-500 text-white text-xs font-semibold px-1.5 py-0.5 rounded-full leading-none"
+            class="hidden bg-amber-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none"
           >0</span>
         </button>
       </div>
     </div>
-
-    <!-- Mobile Menu Strip -->
-    <div class="md:hidden border-t border-slate-100 bg-slate-50/90 px-4 py-2 flex items-center justify-around text-xs font-medium text-slate-600">
-      <a href="#services" onclick="switchView('customer')" class="hover:text-teal-700">Services</a>
-      <a href="#gallery" onclick="switchView('customer')" class="hover:text-teal-700">Gallery</a>
-      <a href="#about" onclick="switchView('customer')" class="hover:text-teal-700">About</a>
-      <a href="#bookingFormCard" onclick="switchView('customer')" class="text-teal-700 font-semibold">Book Pickup</a>
-    </div>
   </header>
 
+  <!-- Slide-Out Side Menu Drawer (Top-Left) -->
+  <div id="sideMenuBackdrop" onclick="toggleSideMenu(false)" class="hidden fixed inset-0 bg-slate-900/50 z-50"></div>
+  <aside
+    id="sideMenuDrawer"
+    class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white z-50 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col"
+  >
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-teal-950 text-white">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <span class="font-bold text-sm">Kisii Shine Menu</span>
+      </div>
+      <button type="button" onclick="toggleSideMenu(false)" aria-label="Close menu" class="p-1.5 rounded-lg hover:bg-teal-900 text-teal-200">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm font-medium text-slate-700">
+      <button type="button" onclick="openInfoModal('profile')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="user" class="w-4 h-4 text-teal-600"></i>
+        My Profile
+      </button>
+      <a href="#services" onclick="menuJump('customer')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition">
+        <i data-lucide="sparkles" class="w-4 h-4 text-teal-600"></i>
+        Services
+      </a>
+      <a href="#gallery" onclick="menuJump('customer')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition">
+        <i data-lucide="image" class="w-4 h-4 text-teal-600"></i>
+        Gallery
+      </a>
+      <a href="#bookingFormCard" onclick="menuJump('customer')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition">
+        <i data-lucide="calendar-plus" class="w-4 h-4 text-teal-600"></i>
+        Book Pickup
+      </a>
+
+      <div class="my-2 border-t border-slate-100"></div>
+      <p class="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Helpful Info</p>
+
+      <button type="button" onclick="openInfoModal('about')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="info" class="w-4 h-4 text-teal-600"></i>
+        More About Us
+      </button>
+      <button type="button" onclick="openInfoModal('pricing')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="tag" class="w-4 h-4 text-teal-600"></i>
+        Pricing &amp; Drying Guide
+      </button>
+      <button type="button" onclick="openInfoModal('faq')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="help-circle" class="w-4 h-4 text-teal-600"></i>
+        FAQ
+      </button>
+      <button type="button" onclick="openInfoModal('privacy')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
+        Privacy Policy
+      </button>
+      <button type="button" onclick="openInfoModal('contact')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 hover:text-teal-800 transition text-left">
+        <i data-lucide="phone-call" class="w-4 h-4 text-teal-600"></i>
+        Contact &amp; Hours
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50">
+      <a
+        id="menuWaLink"
+        href="https://wa.me/254700000000"
+        target="_blank"
+        rel="noopener"
+        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition"
+      >
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        WhatsApp Us Now
+      </a>
+    </div>
+  </aside>
+
   <!-- Main Content -->
-  <main id="top" class="flex-1 w-full">
+  <main id="top" class="flex-1 w-full overflow-x-hidden">
 
     <!-- CUSTOMER VIEW -->
-    <div id="customerView">
+    <div id="customerView" class="w-full">
 
       <!-- Top Hero Banner -->
       <section class="bg-teal-950 text-white border-b border-teal-900">
         <div class="max-w-6xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-2 gap-8 items-center">
           <div>
             <p class="text-xs uppercase tracking-wider text-teal-300 font-semibold">Professional Carpet Care</p>
-            <h1 class="text-3xl md:text-4xl font-bold mt-2 leading-tight">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold mt-2 leading-tight">
               Doorstep carpet pickup, deep stain removal &amp; fresh delivery.
             </h1>
             <p class="text-sm md:text-base text-teal-100/90 mt-3 leading-relaxed">
@@ -93,14 +171,14 @@
             </div>
           </div>
 
-          <div class="rounded-2xl overflow-hidden border border-teal-800/80 bg-teal-900/60 shadow-lg">
+          <div class="rounded-2xl overflow-hidden border border-teal-800/80 bg-teal-900/60 shadow-lg w-full">
             <img
               src="images/cleaning-1.jpg"
               alt="Technician deep cleaning a living room carpet"
-              class="w-full h-64 md:h-72 object-cover"
+              class="w-full h-60 md:h-72 object-cover"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
-            <div class="hidden h-64 md:h-72 items-center justify-center flex-col gap-2 text-teal-200 p-6 text-center">
+            <div class="hidden h-60 md:h-72 items-center justify-center flex-col gap-2 text-teal-200 p-6 text-center">
               <i data-lucide="image" class="w-10 h-10 opacity-70"></i>
               <p class="text-sm font-medium">Upload <code class="bg-teal-950 px-1.5 py-0.5 rounded">images/cleaning-1.jpg</code></p>
             </div>
@@ -150,7 +228,7 @@
         </div>
       </section>
 
-      <!-- Gallery Section (AI Images) -->
+      <!-- Gallery Section -->
       <section id="gallery" class="bg-white border-y border-slate-200 py-12">
         <div class="max-w-6xl mx-auto px-4">
           <div class="mb-8">
@@ -205,7 +283,7 @@
         </div>
       </section>
 
-      <!-- About & Additional Information -->
+      <!-- About & Hours -->
       <section id="about" class="max-w-6xl mx-auto px-4 py-12">
         <div class="grid md:grid-cols-3 gap-6">
           <div class="bg-white border border-slate-200 rounded-xl p-6 md:col-span-2">
@@ -249,7 +327,7 @@
 
       <!-- Booking Form -->
       <section class="max-w-5xl mx-auto px-4 pb-12">
-        <div id="bookingFormCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
+        <div id="bookingFormCard" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-6 md:p-8">
           <h2 class="text-2xl font-bold text-slate-900">Request Carpet Pickup</h2>
           <p class="text-slate-600 text-sm mt-1 mb-6">
             Fill in your details below so Kisii Shine City Cleaners can schedule your pickup.
@@ -419,27 +497,40 @@
     </section>
   </main>
 
+  <!-- Reusable Menu Info Modal (Profile, About, Pricing, FAQ, Privacy, Contact) -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="infoModalTitle" class="text-base font-bold text-slate-900">Info</h3>
+        <button type="button" onclick="closeInfoModal()" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="infoModalBody" class="p-5 overflow-y-auto text-sm text-slate-700 space-y-3"></div>
+    </div>
+  </div>
+
   <!-- Floating WhatsApp Button (Bottom Right) -->
   <a
     id="floatingWaBtn"
-    href="https://wa.me/254718086621"
+    href="https://wa.me/254700000000"
     target="_blank"
     rel="noopener"
     aria-label="Chat with Kisii Shine City Cleaners on WhatsApp"
-    class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition transform hover:scale-105"
+    class="fixed bottom-4 right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center transition transform hover:scale-105"
   >
-    <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current" aria-hidden="true">
       <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.84 11.84 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.86 9.86 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.89-9.89 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/>
     </svg>
   </a>
 
   <!-- Floating Chat Box (Bottom Left) -->
-  <div class="fixed bottom-5 left-5 z-50">
+  <div class="fixed bottom-4 left-4 z-40">
     <button
       id="chatToggleBtn"
       type="button"
       onclick="toggleChatBox()"
-      class="px-4 py-3 rounded-full bg-teal-700 hover:bg-teal-800 text-white shadow-lg flex items-center gap-2 text-sm font-semibold transition"
+      class="px-3.5 py-2.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white shadow-lg flex items-center gap-2 text-xs sm:text-sm font-semibold transition"
     >
       <i data-lucide="message-square" class="w-4 h-4"></i>
       Chat with Us
@@ -447,7 +538,7 @@
 
     <div
       id="chatBoxPanel"
-      class="hidden mt-3 w-80 max-w-[90vw] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+      class="hidden mt-3 w-72 sm:w-80 max-w-[90vw] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
     >
       <div class="bg-teal-900 text-white px-4 py-3 flex items-center justify-between">
         <div>
@@ -459,7 +550,7 @@
         </button>
       </div>
 
-      <div id="chatMessages" class="p-3 space-y-2.5 h-56 overflow-y-auto bg-slate-50 text-xs">
+      <div id="chatMessages" class="p-3 space-y-2.5 h-52 overflow-y-auto bg-slate-50 text-xs">
         <div class="bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700">
           Hello! How can Kisii Shine City Cleaners help you today? Pick a quick question below or send a message.
         </div>
@@ -477,9 +568,9 @@
           id="chatInput"
           type="text"
           placeholder="Type your question..."
-          class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+          class="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
         />
-        <button type="submit" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold">
+        <button type="submit" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shrink-0">
           Send
         </button>
       </form>
@@ -510,7 +601,7 @@
   </div>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 mt-10">
+  <footer class="bg-white border-t border-slate-200 mt-10 pb-20 sm:pb-6">
     <div class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
       &copy; 2026 Kisii Shine City Cleaners. Doorstep carpet pickup, deep cleaning &amp; delivery.
     </div>
@@ -518,25 +609,171 @@
 
   <script>
     (function () {
-      // REPLACE WITH YOUR REAL BUSINESS WHATSAPP NUMBER (country code 254 + number, no + or spaces)
+      // REPLACE WITH YOUR REAL BUSINESS WHATSAPP NUMBER (254 + number, no + or spaces)
       const BUSINESS_WHATSAPP = "254700000000";
 
       // Optional Formspree endpoint for email alerts
       const ALERT_WEBHOOK_URL = "";
 
       const STORAGE_KEY = "kisii_shine_bookings_v2";
+      const PROFILE_KEY = "kisii_shine_profile_v1";
       const TAG_OPTIONS = ["Shaggy", "Heavy Mud", "Tea/Coffee", "Pet Odor", "Delicate"];
       const memoryStore = { value: null };
       let currentPhotoDataUrl = "";
       let selectedFormTags = [];
 
-      // Wire business WhatsApp buttons
       const defaultWaMsg = encodeURIComponent("Hello Kisii Shine City Cleaners, I would like to inquire about carpet cleaning pickup.");
       const businessWaUrl = "https://wa.me/" + BUSINESS_WHATSAPP + "?text=" + defaultWaMsg;
-      const floatingWaBtn = document.getElementById("floatingWaBtn");
-      const aboutWaLink = document.getElementById("aboutWaLink");
-      if (floatingWaBtn) floatingWaBtn.href = businessWaUrl;
-      if (aboutWaLink) aboutWaLink.href = businessWaUrl;
+      ["floatingWaBtn", "aboutWaLink", "menuWaLink"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.href = businessWaUrl;
+      });
+
+      function escapeHtml(str) {
+        return String(str ?? "").replace(/[&<>"']/g, function (m) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+        });
+      }
+
+      // Side Menu Drawer
+      window.toggleSideMenu = function (open) {
+        const drawer = document.getElementById("sideMenuDrawer");
+        const backdrop = document.getElementById("sideMenuBackdrop");
+        if (!drawer || !backdrop) return;
+        if (open) {
+          backdrop.classList.remove("hidden");
+          drawer.classList.remove("-translate-x-full");
+        } else {
+          backdrop.classList.add("hidden");
+          drawer.classList.add("-translate-x-full");
+        }
+      };
+
+      window.menuJump = function (view) {
+        window.toggleSideMenu(false);
+        window.switchView(view);
+      };
+
+      // Profile Storage
+      function loadProfile() {
+        try {
+          return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function applyProfileToForm() {
+        const p = loadProfile();
+        const nameEl = document.getElementById("custName");
+        const phoneEl = document.getElementById("custPhone");
+        const addrEl = document.getElementById("custAddress");
+        const areaEl = document.getElementById("routeArea");
+        if (p.name && nameEl && !nameEl.value) nameEl.value = p.name;
+        if (p.phone && phoneEl && !phoneEl.value) phoneEl.value = p.phone;
+        if (p.address && addrEl && !addrEl.value) addrEl.value = p.address;
+        if (p.area && areaEl) areaEl.value = p.area;
+      }
+
+      // Info Modal Content
+      window.openInfoModal = function (section) {
+        window.toggleSideMenu(false);
+        const modal = document.getElementById("infoModal");
+        const title = document.getElementById("infoModalTitle");
+        const body = document.getElementById("infoModalBody");
+        if (!modal || !title || !body) return;
+
+        if (section === "profile") {
+          const p = loadProfile();
+          title.textContent = "My Profile";
+          body.innerHTML =
+            '<p class="text-xs text-slate-500">Save your details on this device so your pickup form fills in automatically next time.</p>' +
+            '<form id="profileForm" class="space-y-3 pt-1">' +
+              '<div><label class="block text-xs font-medium text-slate-700 mb-1">Full Name</label>' +
+              '<input id="profName" type="text" value="' + escapeHtml(p.name || "") + '" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" /></div>' +
+              '<div><label class="block text-xs font-medium text-slate-700 mb-1">Phone Number</label>' +
+              '<input id="profPhone" type="tel" value="' + escapeHtml(p.phone || "") + '" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" /></div>' +
+              '<div><label class="block text-xs font-medium text-slate-700 mb-1">Default Estate / Landmark</label>' +
+              '<input id="profAddress" type="text" value="' + escapeHtml(p.address || "") + '" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" /></div>' +
+              '<div><label class="block text-xs font-medium text-slate-700 mb-1">Default Route / Area</label>' +
+              '<select id="profArea" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">' +
+                ["Town Center", "Milimani", "Mwembe", "Daraja Mbili", "Jogoo", "Other Area"].map(function (a) {
+                  return '<option value="' + a + '"' + (p.area === a ? " selected" : "") + '>' + a + '</option>';
+                }).join("") +
+              '</select></div>' +
+              '<button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg">Save Profile</button>' +
+            '</form>';
+
+          setTimeout(function () {
+            const pf = document.getElementById("profileForm");
+            if (pf) {
+              pf.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const saved = {
+                  name: document.getElementById("profName").value.trim(),
+                  phone: document.getElementById("profPhone").value.trim(),
+                  address: document.getElementById("profAddress").value.trim(),
+                  area: document.getElementById("profArea").value
+                };
+                try { localStorage.setItem(PROFILE_KEY, JSON.stringify(saved)); } catch (_) {}
+                applyProfileToForm();
+                window.closeInfoModal();
+              });
+            }
+          }, 0);
+        } else if (section === "about") {
+          title.textContent = "More About Us";
+          body.innerHTML =
+            '<p><strong>Kisii Shine City Cleaners</strong> provides reliable doorstep carpet pickup, deep stain and odor treatment, and clean delivery across Kisii and surrounding estates.</p>' +
+            '<p>We handle living room rugs, bedroom carpets, shaggy carpets, office mats, and heavy-mud or pet-odor cases using fabric-safe extraction methods.</p>' +
+            '<p class="font-medium text-teal-800">Our Promise: Clear pricing before pickup, careful handling, and WhatsApp updates at every step.</p>';
+        } else if (section === "pricing") {
+          title.textContent = "Pricing & Drying Guide";
+          body.innerHTML =
+            '<p>Pricing depends on carpet size, material (standard vs. shaggy/delicate), and stain condition.</p>' +
+            '<ul class="list-disc pl-5 space-y-1.5">' +
+              '<li><strong>Small (4×6 ft) &amp; Medium (5×8 ft):</strong> Affordable flat-rate wash</li>' +
+              '<li><strong>Large (8×10 ft) &amp; Extra Large:</strong> Quoted by size and fabric</li>' +
+              '<li><strong>Typical drying time:</strong> 24–48 hours depending on thickness and weather</li>' +
+            '</ul>' +
+            '<p class="text-xs text-slate-500">Tip: Attach a quick photo in the booking form or message us on WhatsApp for an instant quote.</p>';
+        } else if (section === "faq") {
+          title.textContent = "Frequently Asked Questions";
+          body.innerHTML =
+            '<div><strong>Do I need to roll the carpet before pickup?</strong><p class="text-slate-600 mt-0.5">No, our team can help roll and carry it out on arrival.</p></div>' +
+            '<div><strong>Which areas do you cover?</strong><p class="text-slate-600 mt-0.5">Town Center, Milimani, Mwembe, Daraja Mbili, Jogoo, and nearby estates.</p></div>' +
+            '<div><strong>How do I pay?</strong><p class="text-slate-600 mt-0.5">You confirm the final quote with us on WhatsApp or phone, and pay upon delivery or as agreed.</p></div>';
+        } else if (section === "privacy") {
+          title.textContent = "Privacy Policy";
+          body.innerHTML =
+            '<p>We respect your privacy. Information you enter on this website (name, phone number, estate/landmark, and optional stain photos) is used strictly to schedule and fulfill your carpet cleaning pickup and delivery.</p>' +
+            '<ul class="list-disc pl-5 space-y-1.5">' +
+              '<li>We do <strong>not</strong> sell or share your personal details with third parties.</li>' +
+              '<li>Your saved profile stays locally in your browser on your device.</li>' +
+              '<li>You can request deletion of any booking record at any time via WhatsApp.</li>' +
+            '</ul>';
+        } else if (section === "contact") {
+          title.textContent = "Contact & Operating Hours";
+          body.innerHTML =
+            '<p><strong>Monday – Saturday:</strong> 7:30 AM – 6:30 PM</p>' +
+            '<p><strong>Sunday:</strong> By appointment</p>' +
+            '<div class="flex flex-wrap gap-2 pt-2">' +
+              '<a href="tel:+' + BUSINESS_WHATSAPP + '" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 hover:bg-slate-50">Call Us</a>' +
+              '<a href="' + businessWaUrl + '" target="_blank" rel="noopener" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold">Chat on WhatsApp</a>' +
+            '</div>';
+        }
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      };
+
+      window.closeInfoModal = function () {
+        const modal = document.getElementById("infoModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      };
 
       function readRaw() {
         try { return window.localStorage.getItem(STORAGE_KEY); }
@@ -546,12 +783,6 @@
       function writeRaw(val) {
         memoryStore.value = val;
         try { window.localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
-      }
-
-      function escapeHtml(str) {
-        return String(str ?? "").replace(/[&<>"']/g, function (m) {
-          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-        });
       }
 
       function toWhatsAppPhone(phone) {
@@ -593,7 +824,7 @@
         updateStatsAndBadge();
       }
 
-      // Chat Box Logic
+      // Chat Box
       window.toggleChatBox = function () {
         const panel = document.getElementById("chatBoxPanel");
         if (panel) panel.classList.toggle("hidden");
@@ -783,7 +1014,7 @@
 
         return (
           '<div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-start md:justify-between gap-4">' +
-            '<div class="flex-1">' +
+            '<div class="flex-1 min-w-0">' +
               '<div class="flex flex-wrap items-center gap-2">' +
                 '<span class="text-xs font-mono text-slate-400">' + escapeHtml(b.id) + '</span>' +
                 '<span class="font-semibold text-slate-900">' + escapeHtml(b.name) + '</span>' +
@@ -895,11 +1126,11 @@
 
         if (tabCustomer && tabBusiness) {
           tabCustomer.className = isBiz
-            ? "px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-            : "px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-teal-700 shadow-sm transition";
+            ? "px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition"
+            : "px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-teal-700 shadow-sm transition";
           tabBusiness.className = isBiz
-            ? "px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-white text-teal-700 shadow-sm transition flex items-center gap-1.5"
-            : "px-3 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5";
+            ? "px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-teal-700 shadow-sm transition flex items-center gap-1"
+            : "px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1";
         }
 
         if (isBiz) {
@@ -977,6 +1208,7 @@
           currentPhotoDataUrl = "";
           photoPreviewWrap?.classList.add("hidden");
           renderFormTagPicker();
+          applyProfileToForm();
 
           const dateEl = document.getElementById("pickupDate");
           if (dateEl) dateEl.valueAsDate = new Date();
@@ -999,6 +1231,7 @@
 
       const dateInput = document.getElementById("pickupDate");
       if (dateInput) dateInput.valueAsDate = new Date();
+      applyProfileToForm();
       renderFormTagPicker();
       updateStatsAndBadge();
       window.renderBookings();
